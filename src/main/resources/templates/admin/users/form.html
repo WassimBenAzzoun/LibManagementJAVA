@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${userId == null} ? 'Create User' : 'Edit User')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow" th:text="${userId == null} ? 'Create account' : 'Edit account'">Create account</span>
+                <h1 th:text="${userId == null} ? 'Create User' : 'Edit User'">Create User</h1>
+                <p class="muted">Admins can manage every account while keeping memberships and borrowing history intact.</p>
+            </div>
+            <a class="secondary-button" th:href="@{/admin/users}">Back to directory</a>
+        </section>
+
+        <form class="form-card admin-form-surface"
+              th:object="${userForm}"
+              th:action="${userId == null} ? @{/admin/users} : @{/admin/users/{id}(id=${userId})}"
+              method="post"
+              id="userForm">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <section class="section-heading compact">
+                <div>
+                    <h2>Identity and access</h2>
+                    <p class="muted">Create the right user subtype first, then fill membership details only for members.</p>
+                </div>
+            </section>
+
+            <div class="form-grid">
+                <label>Full name
+                    <input type="text" th:field="*{fullName}">
+                    <span class="field-error" th:errors="*{fullName}"></span>
+                </label>
+
+                <label>Email
+                    <input type="email" th:field="*{email}">
+                    <span class="field-error" th:errors="*{email}"></span>
+                </label>
+
+                <label>Phone number
+                    <input type="text" th:field="*{phoneNumber}">
+                    <span class="field-error" th:errors="*{phoneNumber}"></span>
+                </label>
+
+                <label>Status
+                    <select th:field="*{status}">
+                        <option th:each="item : ${statuses}" th:value="${item}" th:text="${item}"></option>
+                    </select>
+                </label>
+
+                <label th:if="${userId == null}">User type
+                    <select th:field="*{userType}" id="userTypeSelect">
+                        <option th:each="item : ${userTypes}" th:value="${item}" th:text="${item}"></option>
+                    </select>
+                </label>
+
+                <label th:if="${userId != null}">User type
+                    <input type="text" th:value="${userForm.userType}" disabled>
+                    <input type="hidden" th:field="*{userType}">
+                </label>
+
+                <label>Password
+                    <input type="password" th:field="*{password}" th:placeholder="${userId == null} ? 'Required for new user' : 'Leave blank to keep current password'">
+                    <span class="field-error" th:errors="*{password}"></span>
+                </label>
+            </div>
+
+            <section class="nested-panel membership-panel" id="membershipFields">
+                <div class="section-heading compact">
+                    <div>
+                        <h2>Membership</h2>
+                        <p class="muted">Desk staff set the membership window here. End date recalculates from start date and membership type.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <label>Membership type
+                        <select th:field="*{membershipType}" id="membershipTypeInput">
+                            <option value="">No membership</option>
+                            <option th:each="item : ${membershipTypes}" th:value="${item}" th:text="${item}"></option>
+                        </select>
+                    </label>
+
+                    <label>Start date
+                        <input type="date" th:field="*{membershipStartDate}" id="membershipStartInput">
+                    </label>
+
+                    <label>End date
+                        <input type="date" th:field="*{membershipEndDate}" id="membershipEndInput" readonly>
+                    </label>
+                </div>
+            </section>
+
+            <div class="action-row">
+                <button type="submit">Save user</button>
+                <a class="secondary-button" th:href="@{/admin/users}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<script>
+    const membershipFields = document.getElementById("membershipFields");
+    const membershipTypeInput = document.getElementById("membershipTypeInput");
+    const membershipStartInput = document.getElementById("membershipStartInput");
+    const membershipEndInput = document.getElementById("membershipEndInput");
+    const userTypeField = document.getElementById("userTypeSelect") || document.querySelector('input[name="userType"]');
+
+    function currentUserType() {
+        return userTypeField ? userTypeField.value : "";
+    }
+
+    function toggleMembershipFields() {
+        const isMember = currentUserType() === "MEMBER";
+        membershipFields.style.display = isMember ? "" : "none";
+    }
+
+    function updateMembershipEndDate() {
+        if (!membershipTypeInput || !membershipStartInput || !membershipEndInput) {
+            return;
+        }
+
+        if (!membershipTypeInput.value || !membershipStartInput.value) {
+            membershipEndInput.value = "";
+            return;
+        }
+
+        const startDate = new Date(membershipStartInput.value + "T00:00:00");
+        if (Number.isNaN(startDate.getTime())) {
+            return;
+        }
+
+        if (membershipTypeInput.value === "MONTHLY") {
+            startDate.setMonth(startDate.getMonth() + 1);
+        } else if (membershipTypeInput.value === "YEARLY") {
+            startDate.setFullYear(startDate.getFullYear() + 1);
+        }
+
+        startDate.setDate(startDate.getDate() - 1);
+        membershipEndInput.value = startDate.toISOString().slice(0, 10);
+    }
+
+    if (userTypeField) {
+        userTypeField.addEventListener("change", toggleMembershipFields);
+    }
+    if (membershipTypeInput) {
+        membershipTypeInput.addEventListener("change", updateMembershipEndDate);
+    }
+    if (membershipStartInput) {
+        membershipStartInput.addEventListener("change", updateMembershipEndDate);
+    }
+
+    toggleMembershipFields();
+    updateMembershipEndDate();
+</script>
+</body>
+</html>

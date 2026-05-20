@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Library Catalog')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <section class="catalog-hero">
+        <div class="catalog-hero__copy">
+            <h1>A quieter, richer way to explore the shelves.</h1>
+            <p class="hero-copy">
+                Browse the public catalog, study live stock before you commit, and send a borrow request that staff can approve at the desk.
+                Membership is still issued in person, but discovery can start here.
+            </p>
+            <div class="hero-actions">
+                <a class="primary-link" th:href="@{/catalog}">Browse all books</a>
+                <a class="secondary-button" th:href="@{/register}" sec:authorize="isAnonymous()">Create member account</a>
+                <a class="secondary-button" th:href="@{/member/requests}" sec:authorize="hasRole('MEMBER')">See my requests</a>
+            </div>
+        </div>
+
+        <div class="catalog-hero__media">
+            <article class="hero-featured-card" th:if="${!#lists.isEmpty(featuredBooks)}" th:with="book=${featuredBooks[0]}">
+                <div class="cover-frame hero-cover-frame" th:if="${book.coverUrl != null}">
+                    <img class="book-cover" th:src="${book.coverUrl}" th:alt="${book.title + ' cover'}">
+                </div>
+                <div class="cover-frame placeholder-cover hero-cover-frame" th:if="${book.coverUrl == null}">
+                    <span th:text="${#strings.substring(book.title,0,1)}">B</span>
+                </div>
+                <div class="hero-featured-card__body">
+                    <span class="format-chip" th:text="${book.formatLabel ?: 'Featured title'}">Featured title</span>
+                    <h2 th:text="${book.title}">Featured Book</h2>
+                    <p class="muted clamp-text" th:text="${book.summary ?: book.description ?: 'A highlighted title from the collection.'}"></p>
+                    <div class="hero-featured-card__meta">
+                        <span th:text="${featuredAuthorText[book.id]}">Author</span>
+                        <span th:text="${featuredAvailability[book.id] + ' copies available'}">0 copies available</span>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="catalog-stats-ribbon">
+        <article>
+            <span class="stat-label">Catalog titles</span>
+            <strong th:text="${totalBooks}">0</strong>
+        </article>
+        <article>
+            <span class="stat-label">Members</span>
+            <strong th:text="${memberCount}">0</strong>
+        </article>
+        <article>
+            <span class="stat-label">Available copies</span>
+            <strong th:text="${availableCopyCount}">0</strong>
+        </article>
+        <article>
+            <span class="stat-label">Pending approvals</span>
+            <strong th:text="${pendingRequestCount}">0</strong>
+        </article>
+    </section>
+
+    <section class="catalog-discovery-grid">
+        <section class="filter-panel catalog-filter-panel">
+            <div class="section-heading compact">
+                <div>
+                    <h2>Refine the catalog</h2>
+                    <p class="muted">Use plain server-side filters for title, author, category, language, and stock.</p>
+                </div>
+            </div>
+            <form method="get" th:action="@{/catalog}" class="filter-grid">
+                <label>Search
+                    <input type="text" name="query" th:value="${query}" placeholder="Title, ISBN, author, category, publisher">
+                </label>
+                <label>Author
+                    <input type="text" name="author" th:value="${author}" placeholder="Filter by author">
+                </label>
+                <label>Category
+                    <select name="category">
+                        <option value="">All categories</option>
+                        <option th:each="item : ${categories}" th:value="${item}" th:text="${item}" th:selected="${item == category}"></option>
+                    </select>
+                </label>
+                <label>Language
+                    <select name="language">
+                        <option value="">All languages</option>
+                        <option th:each="item : ${languages}" th:value="${item}" th:text="${item}" th:selected="${item == language}"></option>
+                    </select>
+                </label>
+                <label class="toggle-field">
+                    <input type="checkbox" name="availableOnly" value="true" th:checked="${availableOnly}">
+                    <span>Only show titles with stock</span>
+                </label>
+                <div class="filter-actions">
+                    <button type="submit">Apply filters</button>
+                    <a class="secondary-button" th:href="@{/catalog}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="membership-promo">
+            <span class="eyebrow">Desk membership</span>
+            <h2>Borrowing still finishes in person.</h2>
+            <p>
+                Members can request online only while their membership period is active.
+                Staff confirm approval, available stock, and the final handoff at the circulation desk.
+            </p>
+            <ul class="promo-list">
+                <li>Monthly and yearly memberships</li>
+                <li>Live stock checks before approval</li>
+                <li>Overdue fines handled only at the desk</li>
+            </ul>
+            <a class="secondary-button" th:href="@{/login}" sec:authorize="isAnonymous()">Sign in to request</a>
+            <a class="secondary-button" th:href="@{/member/profile}" sec:authorize="hasRole('MEMBER')">Check my membership</a>
+        </aside>
+    </section>
+
+    <section class="section-heading">
+        <div>
+            <h2>Featured shelves</h2>
+            <p class="muted">A smaller curated strip for quick discovery before you dive into the full catalog.</p>
+        </div>
+    </section>
+
+    <section class="featured-book-strip" th:if="${!#lists.isEmpty(featuredBooks)}">
+        <article class="featured-book-card" th:each="book : ${featuredBooks}">
+            <div class="cover-frame featured-cover" th:if="${book.coverUrl != null}">
+                <img class="book-cover" th:src="${book.coverUrl}" th:alt="${book.title + ' cover'}">
+            </div>
+            <div class="cover-frame placeholder-cover featured-cover" th:if="${book.coverUrl == null}">
+                <span th:text="${#strings.substring(book.title,0,1)}">B</span>
+            </div>
+            <div class="featured-book-card__body">
+                <h3 th:text="${book.title}">Book Title</h3>
+                <p class="muted small-text" th:text="${featuredAuthorText[book.id]}">Author</p>
+                <p class="muted clamp-text" th:text="${book.summary ?: book.description ?: 'No summary yet.'}"></p>
+                <div class="book-card-top">
+                    <span class="format-chip" th:text="${book.formatLabel ?: 'Book'}">Book</span>
+                    <span class="pill" th:classappend="${featuredAvailability[book.id] > 0} ? ' pill--available' : ' pill--blocked'"
+                          th:text="${featuredAvailability[book.id] > 0} ? 'In stock' : 'Out of stock'"></span>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="section-heading">
+        <div>
+            <h2 th:text="${hasFilters} ? 'Filtered results' : 'Full collection'">Full collection</h2>
+            <p class="muted" th:text="${#lists.isEmpty(books)} ? 'No books matched these filters.' : 'Every card shows live stock availability and request eligibility.'"></p>
+        </div>
+    </section>
+
+    <section class="book-grid">
+        <article class="book-card catalog-book-card" th:each="book : ${books}">
+            <div class="book-card-top">
+                <span class="format-chip" th:text="${book.formatLabel ?: 'Book'}">Book</span>
+                <span class="pill" th:classappend="${availability[book.id] > 0} ? ' pill--available' : ' pill--blocked'"
+                      th:text="${availability[book.id] > 0} ? 'In stock' : 'Out of stock'"></span>
+            </div>
+
+            <div class="cover-frame" th:if="${book.coverUrl != null}">
+                <img class="book-cover" th:src="${book.coverUrl}" th:alt="${book.title + ' cover'}">
+            </div>
+            <div class="cover-frame placeholder-cover" th:if="${book.coverUrl == null}">
+                <span th:text="${#strings.substring(book.title,0,1)}">B</span>
+            </div>
+
+            <div class="book-card-body">
+                <h3 th:text="${book.title}">Book Title</h3>
+                <p class="muted clamp-text" th:text="${book.summary ?: book.description ?: 'No summary yet.'}"></p>
+
+                <dl class="book-meta">
+                    <div>
+                        <dt>Author</dt>
+                        <dd th:text="${authorText[book.id]}">Author</dd>
+                    </div>
+                    <div>
+                        <dt>Category</dt>
+                        <dd th:text="${categoryText[book.id]}">Category</dd>
+                    </div>
+                    <div>
+                        <dt>Publisher</dt>
+                        <dd th:text="${book.publisher ?: 'Unknown'}">Publisher</dd>
+                    </div>
+                    <div>
+                        <dt>Available copies</dt>
+                        <dd th:text="${availability[book.id]}">0</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="card-actions">
+                <a class="secondary-button" th:href="@{/catalog/{id}(id=${book.id})}">View details</a>
+
+                <form sec:authorize="hasRole('MEMBER')" th:if="${availability[book.id] > 0}" th:action="@{/member/requests}" method="post" class="inline-form">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="bookId" th:value="${book.id}">
+                    <button type="submit">Borrow request</button>
+                </form>
+
+                <a sec:authorize="isAnonymous()" th:if="${availability[book.id] > 0}" class="primary-link" th:href="@{/login}">
+                    Sign in to borrow
+                </a>
+
+                <span sec:authorize="isAuthenticated() and !hasRole('MEMBER')" class="muted small-text" th:if="${availability[book.id] > 0}">
+                    Members request online. Desk staff approve it.
+                </span>
+
+                <span class="muted small-text" th:if="${availability[book.id] == 0}">
+                    No stock available right now.
+                </span>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

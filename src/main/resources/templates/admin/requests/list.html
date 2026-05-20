@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Borrow Requests')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow">Approvals queue</span>
+                <h1>Borrow Requests</h1>
+                <p class="muted">Approve requests only when stock is still available. No stock still means no approval.</p>
+            </div>
+        </section>
+
+        <section class="filter-panel admin-surface">
+            <div class="section-heading compact">
+                <div>
+                    <h2>Queue Filters</h2>
+                    <p class="muted">Review the desk queue by status or member without any external filtering library.</p>
+                </div>
+            </div>
+            <form method="get" th:action="@{/admin/requests}" class="filter-grid">
+                <label>Status
+                    <select name="status">
+                        <option value="">All statuses</option>
+                        <option th:each="item : ${statuses}" th:value="${item}" th:text="${item}" th:selected="${item == status}"></option>
+                    </select>
+                </label>
+                <label>Member
+                    <input type="text" name="memberQuery" th:value="${memberQuery}" placeholder="Search member name or email">
+                </label>
+                <div class="filter-actions">
+                    <button type="submit">Apply filters</button>
+                    <a class="secondary-button" th:href="@{/admin/requests}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="admin-panel">
+            <div class="table-card admin-table-shell">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Requested at</th>
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Status</th>
+                        <th>Processed by</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(requests)}">
+                        <td colspan="6">No borrow requests matched these filters.</td>
+                    </tr>
+                    <tr th:each="request : ${requests}">
+                        <td th:text="${#temporals.format(request.requestedAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 09:00</td>
+                        <td>
+                            <strong th:text="${request.memberUser.fullName}">Member Name</strong>
+                            <div class="small-text" th:text="${request.memberUser.email}">member@example.com</div>
+                        </td>
+                        <td th:text="${request.book.title}">Book Title</td>
+                        <td>
+                            <span class="pill"
+                                  th:classappend="${request.status.name() == 'PENDING'} ? ' pill--pending' : (${request.status.name() == 'REJECTED'} ? ' pill--blocked' : ' pill--active')"
+                                  th:text="${request.status}">PENDING</span>
+                        </td>
+                        <td th:text="${request.processedByUser != null ? request.processedByUser.fullName : '-'}">-</td>
+                        <td><a th:href="@{/admin/requests/{id}(id=${request.id})}">Review</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

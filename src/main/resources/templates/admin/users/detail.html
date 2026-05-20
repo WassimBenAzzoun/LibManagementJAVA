@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('User Detail')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow">Account detail</span>
+                <h1 th:text="${user.fullName}">User Name</h1>
+                <p class="muted">Review subtype, role, status, and membership details before making desk-side changes.</p>
+            </div>
+            <div class="action-row">
+                <a class="secondary-button" th:href="@{/admin/users/{id}/edit(id=${user.id})}">Edit user</a>
+                <a class="secondary-button" th:href="@{/admin/users}">Back to directory</a>
+            </div>
+        </section>
+
+        <section class="admin-kpi-grid admin-kpi-grid--detail">
+            <article class="admin-kpi-card">
+                <span class="stat-label">Email</span>
+                <strong th:text="${user.email}">user@example.com</strong>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Phone</span>
+                <strong th:text="${user.phoneNumber ?: 'Not set'}">Not set</strong>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Type</span>
+                <strong th:text="${user.userType}">MEMBER</strong>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Role</span>
+                <strong th:text="${user.primaryRole}">ROLE_MEMBER</strong>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Status</span>
+                <strong th:text="${user.status}">ACTIVE</strong>
+            </article>
+            <article class="admin-kpi-card" th:if="${user.userType.name() == 'MEMBER'}">
+                <span class="stat-label">Membership</span>
+                <strong th:text="${user.membershipStatus}">ACTIVE</strong>
+            </article>
+        </section>
+
+        <section class="admin-detail-grid">
+            <article class="admin-panel">
+                <div class="section-heading compact">
+                    <div>
+                        <h2>Account Snapshot</h2>
+                        <p class="muted">Core identity fields and current operational state.</p>
+                    </div>
+                </div>
+                <dl class="book-detail-grid">
+                    <div><dt>Full name</dt><dd th:text="${user.fullName}">User Name</dd></div>
+                    <div><dt>Email</dt><dd th:text="${user.email}">user@example.com</dd></div>
+                    <div><dt>Phone number</dt><dd th:text="${user.phoneNumber ?: 'Not set'}">Not set</dd></div>
+                    <div><dt>User type</dt><dd th:text="${user.userType}">MEMBER</dd></div>
+                    <div><dt>Primary role</dt><dd th:text="${user.primaryRole}">ROLE_MEMBER</dd></div>
+                    <div><dt>Status</dt><dd th:text="${user.status}">ACTIVE</dd></div>
+                </dl>
+            </article>
+
+            <article class="admin-panel" th:if="${user.userType.name() == 'MEMBER'}">
+                <div class="section-heading compact">
+                    <div>
+                        <h2>Membership Window</h2>
+                        <p class="muted">The member can only submit requests while this period is active.</p>
+                    </div>
+                </div>
+                <dl class="book-detail-grid">
+                    <div><dt>Membership type</dt><dd th:text="${user.membershipType ?: 'Not assigned'}">MONTHLY</dd></div>
+                    <div><dt>Membership status</dt><dd th:text="${user.membershipStatus}">ACTIVE</dd></div>
+                    <div><dt>Start date</dt><dd th:text="${user.membershipStartDate ?: 'Not assigned'}">2026-01-01</dd></div>
+                    <div><dt>End date</dt><dd th:text="${user.membershipEndDate ?: 'Not assigned'}">2026-01-31</dd></div>
+                </dl>
+            </article>
+        </section>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Loan Ledger')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow">Loan ledger</span>
+                <h1>Loans</h1>
+                <p class="muted">Filter active, overdue, and returned loans, then record overdue fine payments when needed.</p>
+            </div>
+        </section>
+
+        <section class="filter-panel admin-surface">
+            <div class="section-heading compact">
+                <div>
+                    <h2>Ledger Filters</h2>
+                    <p class="muted">Use plain filters for status, payment state, and member name or email.</p>
+                </div>
+            </div>
+            <form method="get" th:action="@{/librarian/loans}" class="filter-grid">
+                <label>Loan status
+                    <select name="loanStatus">
+                        <option value="">All statuses</option>
+                        <option th:each="item : ${loanStatuses}" th:value="${item}" th:text="${item}" th:selected="${item.name() == loanStatus}"></option>
+                    </select>
+                </label>
+                <label>Payment status
+                    <select name="paymentStatus">
+                        <option value="">All payment statuses</option>
+                        <option th:each="item : ${paymentStatuses}" th:value="${item}" th:text="${item}" th:selected="${item.name() == paymentStatus}"></option>
+                    </select>
+                </label>
+                <label>Member
+                    <input type="text" name="memberQuery" th:value="${memberQuery}" placeholder="Name or email">
+                </label>
+                <div class="filter-actions">
+                    <button type="submit">Apply filters</button>
+                    <a class="secondary-button" th:href="@{/librarian/loans}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="admin-panel">
+            <div class="table-card admin-table-shell">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Status</th>
+                        <th>Due</th>
+                        <th>Returned</th>
+                        <th>Fine</th>
+                        <th>Payment</th>
+                        <th>Desk action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(loans)}">
+                        <td colspan="8">No loans matched these filters.</td>
+                    </tr>
+                    <tr th:each="loan : ${loans}">
+                        <td th:text="${loan.user.fullName}">Member</td>
+                        <td th:text="${loan.book.title}">Book</td>
+                        <td th:text="${loan.status}">ACTIVE</td>
+                        <td th:text="${#temporals.format(loan.dueAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</td>
+                        <td th:text="${loan.returnedAt != null ? #temporals.format(loan.returnedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                        <td th:text="${loan.fineAmount}">0.00</td>
+                        <td th:text="${loan.paymentStatus + ' (' + loan.paidAmount + ')'}">UNPAID</td>
+                        <td>
+                            <form th:if="${loan.fineAmount > 0 and loan.paymentStatus.name() != 'PAID'}"
+                                  th:action="@{/librarian/loans/{id}/payment(id=${loan.id})}"
+                                  method="post"
+                                  class="inline-form">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="number" name="paidAmount" min="0" step="0.01" th:attr="max=${loan.fineAmount}" placeholder="Amount">
+                                <button type="submit">Record payment</button>
+                            </form>
+                            <span th:if="${loan.fineAmount == 0 or loan.paymentStatus.name() == 'PAID'}">Settled</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

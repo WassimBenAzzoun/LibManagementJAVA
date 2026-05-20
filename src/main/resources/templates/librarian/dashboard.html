@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Librarian Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow">Desk operations</span>
+                <h1>Librarian Dashboard</h1>
+                <p class="muted">Manage title stock, active loans, memberships, and overdue follow-up from one persistent workspace.</p>
+            </div>
+            <div class="action-row">
+                <a class="secondary-button" th:href="@{/librarian/books}">Manage books</a>
+                <a class="secondary-button" th:href="@{/admin/requests}">Review requests</a>
+                <a class="secondary-button" th:href="@{/librarian/memberships}">Membership desk</a>
+            </div>
+        </section>
+
+        <section class="admin-kpi-grid">
+            <article class="admin-kpi-card accent-card">
+                <span class="stat-label">Books</span>
+                <strong th:text="${bookCount}">0</strong>
+                <p>Catalog titles currently managed in the system.</p>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Available stock</span>
+                <strong th:text="${availableCopyCount}">0</strong>
+                <p>Borrowable units currently left across all titles.</p>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Open loans</span>
+                <strong th:text="${openLoanCount}">0</strong>
+                <p>Loans that are still active or overdue.</p>
+            </article>
+            <article class="admin-kpi-card warning-card">
+                <span class="stat-label">Overdue loans</span>
+                <strong th:text="${overdueCount}">0</strong>
+                <p>Returns that may generate overdue fines.</p>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Pending requests</span>
+                <strong th:text="${pendingRequests}">0</strong>
+                <p>Online requests still waiting for desk approval.</p>
+            </article>
+        </section>
+    </section>
+</main>
+</body>
+</html>

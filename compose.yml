@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: library-postgres
+    environment:
+      POSTGRES_DB: library_db
+      POSTGRES_USER: library_user
+      POSTGRES_PASSWORD: library_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - library-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U library_user -d library_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: library-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/library_db
+      DB_USERNAME: library_user
+      DB_PASSWORD: library_pass
+      APP_BOOK_COVERS_DIR: /app/uploads
+      APP_BOOTSTRAP_ADMIN_NAME: System Administrator
+      APP_BOOTSTRAP_ADMIN_EMAIL: admin@library.local
+      APP_BOOTSTRAP_ADMIN_PASSWORD: Admin123!
+    ports:
+      - "8080:8080"
+    volumes:
+      - library-book-covers:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  library-postgres-data:
+  library-book-covers:

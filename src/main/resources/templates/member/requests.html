@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Borrow Requests')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <section class="page-header">
+        <div>
+            <h1>My Borrow Requests</h1>
+            <p class="muted">Request from the catalog, then wait for staff approval and desk pickup.</p>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card"><span class="stat-label">Membership status</span><strong th:text="${user.membershipStatus}"></strong></div>
+        <div class="stat-card"><span class="stat-label">Membership end</span><strong th:text="${user.membershipEndDate ?: 'Not assigned'}"></strong></div>
+    </section>
+
+    <div class="table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>Requested at</th>
+                <th>Book</th>
+                <th>Status</th>
+                <th>Decision note</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(requests)}">
+                <td colspan="5">You have not submitted any requests yet.</td>
+            </tr>
+            <tr th:each="request : ${requests}">
+                <td th:text="${#temporals.format(request.requestedAt, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:text="${request.book.title}"></td>
+                <td th:text="${request.status}"></td>
+                <td th:text="${request.note ?: '-'}"></td>
+                <td>
+                    <form th:if="${request.status.name() == 'PENDING'}" th:action="@{/member/requests/{id}/cancel(id=${request.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="text-button danger">Cancel</button>
+                    </form>
+                    <span th:if="${request.status.name() != 'PENDING'}">Closed</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

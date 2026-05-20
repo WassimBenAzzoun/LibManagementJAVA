@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Borrow Request Review')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow">Desk decision</span>
+                <h1>Borrow Request Review</h1>
+                <p class="muted">Confirm membership and stock, then convert a valid request into a loan.</p>
+            </div>
+            <a class="secondary-button" th:href="@{/admin/requests}">Back to queue</a>
+        </section>
+
+        <section class="admin-detail-grid admin-detail-grid--requests">
+            <article class="admin-panel">
+                <div class="section-heading compact">
+                    <div>
+                        <h2>Request Context</h2>
+                        <p class="muted">Everything staff needs before approving or rejecting the request.</p>
+                    </div>
+                </div>
+                <dl class="book-detail-grid">
+                    <div><dt>Member</dt><dd th:text="${request.memberUser.fullName + ' (' + request.memberUser.email + ')'}">Member</dd></div>
+                    <div><dt>Membership</dt><dd th:text="${request.memberUser.membershipStatus}">ACTIVE</dd></div>
+                    <div><dt>Book</dt><dd th:text="${request.book.title}">Book</dd></div>
+                    <div><dt>Available stock</dt><dd th:text="${availableCopies}">0</dd></div>
+                    <div><dt>Status</dt><dd th:text="${request.status}">PENDING</dd></div>
+                    <div><dt>Requested at</dt><dd th:text="${#temporals.format(request.requestedAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 09:00</dd></div>
+                    <div><dt>Processed by</dt><dd th:text="${request.processedByUser != null ? request.processedByUser.fullName : '-'}">-</dd></div>
+                    <div><dt>Decision note</dt><dd th:text="${request.note ?: '-'}">-</dd></div>
+                </dl>
+            </article>
+
+            <aside class="detail-sidebar admin-sidebar-panels" th:if="${request.status.name() == 'PENDING'}">
+                <form class="form-card compact admin-surface" th:object="${approvalForm}" th:action="@{/admin/requests/{id}/approve(id=${request.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <h2>Approve request</h2>
+                    <p class="muted">Approval will create the loan as long as stock is still available for this title.</p>
+                    <label>Note
+                        <textarea th:field="*{note}" rows="4" placeholder="Optional desk note"></textarea>
+                    </label>
+                    <button type="submit">Approve and create loan</button>
+                </form>
+
+                <form class="form-card compact admin-surface" th:object="${decisionForm}" th:action="@{/admin/requests/{id}/reject(id=${request.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <h2>Reject request</h2>
+                    <p class="muted">Use this if stock changed, membership is invalid, or the desk cannot proceed.</p>
+                    <label>Reason
+                        <textarea th:field="*{note}" rows="4" placeholder="Optional rejection reason"></textarea>
+                    </label>
+                    <button type="submit" class="danger-button">Reject request</button>
+                </form>
+            </aside>
+        </section>
+    </section>
+</main>
+</body>
+</html>

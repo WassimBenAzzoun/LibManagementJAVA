@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<aside th:fragment="sidebar(activeSection)" class="admin-sidebar">
+    <div class="admin-sidebar__header">
+        <span class="admin-sidebar__kicker">Operations</span>
+        <h2 sec:authorize="hasRole('ADMIN')">Admin Hub</h2>
+        <h2 sec:authorize="hasRole('LIBRARIAN') and !hasRole('ADMIN')">Desk Workspace</h2>
+        <p sec:authorize="hasRole('ADMIN')">Run approvals, account changes, and membership oversight from one workspace.</p>
+        <p sec:authorize="hasRole('LIBRARIAN') and !hasRole('ADMIN')">Handle books, request approvals, memberships, returns, and fines from one workspace.</p>
+    </div>
+
+    <nav class="admin-nav">
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" th:classappend="${activeSection == 'dashboard'} ? ' is-active' : ''">
+            <span>Dashboard</span>
+            <small>KPIs and recent activity</small>
+        </a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" th:classappend="${activeSection == 'users'} ? ' is-active' : ''">
+            <span>Users</span>
+            <small>Full CRUD and archive controls</small>
+        </a>
+        <a sec:authorize="hasAnyRole('ADMIN','LIBRARIAN')" th:href="@{/admin/requests}" th:classappend="${activeSection == 'requests'} ? ' is-active' : ''">
+            <span>Borrow Requests</span>
+            <small>Review and approve member requests</small>
+        </a>
+        <a sec:authorize="hasRole('LIBRARIAN') and !hasRole('ADMIN')" th:href="@{/librarian/dashboard}" th:classappend="${activeSection == 'dashboard'} ? ' is-active' : ''">
+            <span>Desk Dashboard</span>
+            <small>Daily circulation overview</small>
+        </a>
+        <a sec:authorize="hasAnyRole('ADMIN','LIBRARIAN')" th:href="@{/librarian/books}" th:classappend="${activeSection == 'books'} ? ' is-active' : ''">
+            <span>Books</span>
+            <small>Catalog records and stock counts</small>
+        </a>
+        <a sec:authorize="hasAnyRole('ADMIN','LIBRARIAN')" th:href="@{/librarian/loans}" th:classappend="${activeSection == 'loans'} ? ' is-active' : ''">
+            <span>Loans</span>
+            <small>Returns, overdue items, and fines</small>
+        </a>
+        <a sec:authorize="hasAnyRole('ADMIN','LIBRARIAN')" th:href="@{/librarian/memberships}" th:classappend="${activeSection == 'memberships'} ? ' is-active' : ''">
+            <span>Membership Overview</span>
+            <small>Renewals and date windows</small>
+        </a>
+    </nav>
+
+    <div class="admin-sidebar__note">
+        <strong>Desk policy</strong>
+        <p>Borrowing is membership-based. Members request online, staff confirm stock at the desk, and only overdue returns can create fines.</p>
+    </div>
+</aside>
+</body>
+</html>

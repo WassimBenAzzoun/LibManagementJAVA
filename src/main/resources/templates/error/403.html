@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Access Denied')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell center-content">
+    <div class="stat-card">
+        <h1>Access Denied</h1>
+        <p class="muted">You do not have permission to open this page.</p>
+        <a class="secondary-button" th:href="@{/catalog}">Back to catalog</a>
+    </div>
+</main>
+</body>
+</html>

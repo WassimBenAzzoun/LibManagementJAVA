@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('User Directory')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow">Accounts</span>
+                <h1>User Directory</h1>
+                <p class="muted">Create, edit, archive, restore, and filter every account without losing borrowing history.</p>
+            </div>
+            <a class="primary-link" th:href="@{/admin/users/new}">Create user</a>
+        </section>
+
+        <section class="filter-panel admin-surface">
+            <div class="section-heading compact">
+                <div>
+                    <h2>Directory Filters</h2>
+                    <p class="muted">Use plain server-side filters to narrow by type, status, and membership state.</p>
+                </div>
+            </div>
+            <form method="get" th:action="@{/admin/users}" class="filter-grid">
+                <label>Name or email
+                    <input type="text" name="query" th:value="${query}" placeholder="Search users">
+                </label>
+                <label>User type
+                    <select name="userType">
+                        <option value="">All types</option>
+                        <option th:each="item : ${userTypes}" th:value="${item}" th:text="${item}" th:selected="${item == userType}"></option>
+                    </select>
+                </label>
+                <label>Status
+                    <select name="status">
+                        <option value="">All statuses</option>
+                        <option th:each="item : ${statuses}" th:value="${item}" th:text="${item}" th:selected="${item == status}"></option>
+                    </select>
+                </label>
+                <label>Membership
+                    <select name="membershipStatus">
+                        <option value="">All membership states</option>
+                        <option th:each="item : ${membershipStatuses}" th:value="${item}" th:text="${item}" th:selected="${item == membershipStatus}"></option>
+                    </select>
+                </label>
+                <div class="filter-actions">
+                    <button type="submit">Apply filters</button>
+                    <a class="secondary-button" th:href="@{/admin/users}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="admin-panel">
+            <div class="table-card admin-table-shell">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Membership</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(users)}">
+                        <td colspan="6">No users matched these filters.</td>
+                    </tr>
+                    <tr th:each="user : ${users}">
+                        <td>
+                            <strong th:text="${user.fullName}">User Name</strong>
+                            <div class="small-text" th:text="${user.phoneNumber ?: 'No phone on file'}"></div>
+                        </td>
+                        <td th:text="${user.email}">user@example.com</td>
+                        <td>
+                            <span class="pill" th:text="${user.userType}">MEMBER</span>
+                        </td>
+                        <td>
+                            <span class="pill" th:classappend="${' pill--' + #strings.toLowerCase(user.status.name())}" th:text="${user.status}"></span>
+                        </td>
+                        <td>
+                            <span th:if="${user.userType.name() == 'MEMBER'}" th:text="${user.membershipStatus}">NONE</span>
+                            <span th:if="${user.userType.name() != 'MEMBER'}">NONE</span>
+                        </td>
+                        <td class="actions">
+                            <a th:href="@{/admin/users/{id}(id=${user.id})}">View</a>
+                            <a th:href="@{/admin/users/{id}/edit(id=${user.id})}">Edit</a>
+                            <a th:if="${user.userType.name() == 'MEMBER'}" th:href="@{/librarian/memberships/{id}/edit(id=${user.id})}">Membership</a>
+
+                            <form th:if="${user.status.name() != 'ARCHIVED'}" th:action="@{/admin/users/{id}/archive(id=${user.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button type="submit" class="text-button danger">Archive</button>
+                            </form>
+
+                            <form th:if="${user.status.name() == 'ARCHIVED'}" th:action="@{/admin/users/{id}/restore(id=${user.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button type="submit" class="text-button">Restore</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

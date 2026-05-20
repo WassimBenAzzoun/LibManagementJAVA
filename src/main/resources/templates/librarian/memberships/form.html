@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Edit Membership')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow">Membership editor</span>
+                <h1 th:text="${'Membership for ' + member.fullName}">Membership</h1>
+                <p class="muted">Choose the start date and type, and the end date is calculated automatically.</p>
+            </div>
+            <a class="secondary-button" th:href="@{/librarian/memberships}">Back to memberships</a>
+        </section>
+
+        <form class="form-card compact admin-form-surface"
+              th:object="${membershipForm}"
+              th:action="@{/librarian/memberships/{id}(id=${member.id})}"
+              method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="form-grid">
+                <label>Membership type
+                    <select th:field="*{membershipType}" id="membershipTypeInput">
+                        <option th:each="item : ${membershipTypes}" th:value="${item}" th:text="${item}"></option>
+                    </select>
+                </label>
+
+                <label>Start date
+                    <input type="date" th:field="*{membershipStartDate}" id="membershipStartInput">
+                </label>
+
+                <label>End date
+                    <input type="date" th:field="*{membershipEndDate}" id="membershipEndInput" readonly>
+                </label>
+            </div>
+
+            <button type="submit">Save membership</button>
+        </form>
+    </section>
+</main>
+
+<script>
+    const membershipTypeInput = document.getElementById("membershipTypeInput");
+    const membershipStartInput = document.getElementById("membershipStartInput");
+    const membershipEndInput = document.getElementById("membershipEndInput");
+
+    function updateMembershipEndDate() {
+        if (!membershipTypeInput.value || !membershipStartInput.value) {
+            membershipEndInput.value = "";
+            return;
+        }
+        const startDate = new Date(membershipStartInput.value + "T00:00:00");
+        if (membershipTypeInput.value === "MONTHLY") {
+            startDate.setMonth(startDate.getMonth() + 1);
+        } else {
+            startDate.setFullYear(startDate.getFullYear() + 1);
+        }
+        startDate.setDate(startDate.getDate() - 1);
+        membershipEndInput.value = startDate.toISOString().slice(0, 10);
+    }
+
+    membershipTypeInput.addEventListener("change", updateMembershipEndDate);
+    membershipStartInput.addEventListener("change", updateMembershipEndDate);
+    updateMembershipEndDate();
+</script>
+</body>
+</html>

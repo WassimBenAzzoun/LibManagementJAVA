@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Loans')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <section class="page-header">
+        <div>
+            <h1>My Loans</h1>
+            <p class="muted">Track due dates, returned items, and any overdue fines.</p>
+        </div>
+    </section>
+
+    <div class="table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>Book</th>
+                <th>Status</th>
+                <th>Borrowed</th>
+                <th>Due</th>
+                <th>Returned</th>
+                <th>Fine</th>
+                <th>Payment</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(loans)}">
+                <td colspan="7">No loans yet.</td>
+            </tr>
+            <tr th:each="loan : ${loans}">
+                <td th:text="${loan.book.title}"></td>
+                <td th:text="${loan.status}"></td>
+                <td th:text="${#temporals.format(loan.borrowedAt, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:text="${#temporals.format(loan.dueAt, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:text="${loan.returnedAt != null ? #temporals.format(loan.returnedAt, 'yyyy-MM-dd HH:mm') : '-'}"></td>
+                <td th:text="${loan.fineAmount}"></td>
+                <td th:text="${loan.paymentStatus}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

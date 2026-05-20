@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head(${book.title})}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <section class="detail-layout">
+        <div class="detail-main featured-surface">
+            <div class="detail-cover-shell" th:if="${book.coverUrl != null}">
+                <img class="detail-cover" th:src="${book.coverUrl}" th:alt="${book.title + ' cover'}">
+            </div>
+            <div class="detail-cover-shell placeholder-cover detail-placeholder" th:if="${book.coverUrl == null}">
+                <span th:text="${#strings.substring(book.title,0,1)}">B</span>
+            </div>
+
+            <div class="book-card-top">
+                <span class="eyebrow">Book detail</span>
+                <span class="pill" th:classappend="${availableCopies > 0} ? ' pill--available' : ' pill--blocked'"
+                      th:text="${availableCopies > 0} ? 'Requestable now' : 'Out of stock'"></span>
+            </div>
+            <h1 th:text="${book.title}">Book Title</h1>
+            <p class="hero-copy" th:text="${book.summary ?: book.description ?: 'No summary available.'}"></p>
+
+            <dl class="book-detail-grid">
+                <div><dt>ISBN</dt><dd th:text="${book.isbn}">ISBN</dd></div>
+                <div><dt>Authors</dt><dd th:text="${authorText}">Authors</dd></div>
+                <div><dt>Categories</dt><dd th:text="${categoryText}">Categories</dd></div>
+                <div><dt>Publisher</dt><dd th:text="${book.publisher ?: 'Unknown'}">Publisher</dd></div>
+                <div><dt>Edition</dt><dd th:text="${book.edition ?: 'Not specified'}">Edition</dd></div>
+                <div><dt>Language</dt><dd th:text="${book.language ?: 'Not specified'}">Language</dd></div>
+                <div><dt>Publication year</dt><dd th:text="${book.publicationYear ?: 'Not specified'}">Year</dd></div>
+                <div><dt>Pages</dt><dd th:text="${book.pageCount ?: 'Not specified'}">Pages</dd></div>
+                <div><dt>Format</dt><dd th:text="${book.formatLabel ?: 'Book'}">Format</dd></div>
+                <div><dt>Available / total stock</dt><dd th:text="${availableCopies + ' / ' + totalCopies}">0 / 0</dd></div>
+            </dl>
+
+            <div class="story-block">
+                <h2>Description</h2>
+                <p class="description" th:text="${book.description ?: 'No description available.'}"></p>
+            </div>
+        </div>
+
+        <aside class="detail-sidebar">
+            <div class="stat-card">
+                <span class="stat-label">Availability</span>
+                <strong th:text="${availableCopies} + ' available copies'">0 available copies</strong>
+                <p class="small-text">If there is no stock, the borrow request button is disabled by policy.</p>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-label">Borrowing path</span>
+                <strong>Request online, collect at the desk</strong>
+                <p class="small-text">Approval is handled by staff and membership must already be active.</p>
+            </div>
+
+            <form sec:authorize="hasRole('MEMBER')" th:if="${availableCopies > 0}" th:action="@{/member/requests}" method="post" class="form-card compact">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="bookId" th:value="${book.id}">
+                <button type="submit">Borrow this book</button>
+            </form>
+
+            <a sec:authorize="isAnonymous()" th:if="${availableCopies > 0}" class="primary-link" th:href="@{/login}">
+                Sign in to request
+            </a>
+
+            <span class="muted small-text" th:if="${availableCopies == 0}">All copies are currently unavailable.</span>
+            <a class="secondary-button" th:href="@{/catalog}">Back to catalog</a>
+        </aside>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Membership Desk')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow">Membership desk</span>
+                <h1>Memberships</h1>
+                <p class="muted">Create, renew, and check member access windows from the desk.</p>
+            </div>
+        </section>
+
+        <section class="filter-panel admin-surface">
+            <div class="section-heading compact">
+                <div>
+                    <h2>Membership Filters</h2>
+                    <p class="muted">Filter by member name, email, phone, or current membership state.</p>
+                </div>
+            </div>
+            <form method="get" th:action="@{/librarian/memberships}" class="filter-grid">
+                <label>Member
+                    <input type="text" name="query" th:value="${query}" placeholder="Name, email, or phone">
+                </label>
+                <label>Status
+                    <select name="membershipStatus">
+                        <option value="">All statuses</option>
+                        <option th:each="item : ${membershipStatuses}" th:value="${item}" th:text="${item}" th:selected="${item == membershipStatus}"></option>
+                    </select>
+                </label>
+                <div class="filter-actions">
+                    <button type="submit">Apply filters</button>
+                    <a class="secondary-button" th:href="@{/librarian/memberships}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="admin-panel">
+            <div class="table-card admin-table-shell">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Status</th>
+                        <th>Type</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(members)}">
+                        <td colspan="6">No members matched these filters.</td>
+                    </tr>
+                    <tr th:each="member : ${members}">
+                        <td>
+                            <strong th:text="${member.fullName}">Member Name</strong>
+                            <div class="small-text" th:text="${member.email}">member@example.com</div>
+                        </td>
+                        <td th:text="${member.membershipStatus}">ACTIVE</td>
+                        <td th:text="${member.membershipType ?: 'Not assigned'}">MONTHLY</td>
+                        <td th:text="${member.membershipStartDate ?: '-'}">-</td>
+                        <td th:text="${member.membershipEndDate ?: '-'}">-</td>
+                        <td class="actions">
+                            <a th:href="@{/librarian/memberships/{id}/edit(id=${member.id})}">Manage</a>
+                            <a th:href="@{/admin/users/{id}(id=${member.id})}">View user</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

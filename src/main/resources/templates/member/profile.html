@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Profile')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <section class="page-header">
+        <div>
+            <h1>Profile</h1>
+            <p class="muted">Your member identity, desk-issued membership dates, and account standing.</p>
+        </div>
+    </section>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-label">Full name</span>
+            <strong th:text="${user.fullName}"></strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Email</span>
+            <strong th:text="${user.email}"></strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Phone</span>
+            <strong th:text="${user.phoneNumber ?: 'Not set'}"></strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Status</span>
+            <strong th:text="${user.status}"></strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Membership status</span>
+            <strong th:text="${user.membershipStatus}"></strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Membership type</span>
+            <strong th:text="${user.membershipType ?: 'Not assigned'}"></strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Membership start</span>
+            <strong th:text="${user.membershipStartDate ?: 'Not assigned'}"></strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Membership end</span>
+            <strong th:text="${user.membershipEndDate ?: 'Not assigned'}"></strong>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Admin Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="container page-shell admin-shell">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar(${activeSection})}"></div>
+
+    <section class="admin-main">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <section class="page-header admin-page-header">
+            <div>
+                <span class="eyebrow">Control room</span>
+                <h1>Admin Dashboard</h1>
+                <p class="muted">Track requests, new members, expiring memberships, and circulation pressure from one place.</p>
+            </div>
+            <div class="action-row">
+                <a class="secondary-button" th:href="@{/admin/users/new}">Create user</a>
+                <a class="secondary-button" th:href="@{/admin/requests}">Review requests</a>
+                <a class="secondary-button" th:href="@{/librarian/memberships}">Manage memberships</a>
+            </div>
+        </section>
+
+        <section class="admin-kpi-grid">
+            <article class="admin-kpi-card accent-card">
+                <span class="stat-label">Total users</span>
+                <strong th:text="${userCount}">0</strong>
+                <p>All active, suspended, and archived accounts.</p>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Members</span>
+                <strong th:text="${memberCount}">0</strong>
+                <p>Member accounts able to request loans with active memberships.</p>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Librarians</span>
+                <strong th:text="${librarianCount}">0</strong>
+                <p>Desk staff handling approvals, returns, and renewals.</p>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Pending requests</span>
+                <strong th:text="${pendingRequests}">0</strong>
+                <p>Requests still waiting for stock confirmation or rejection.</p>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="stat-label">Open loans</span>
+                <strong th:text="${openLoanCount}">0</strong>
+                <p>Items currently checked out and not yet returned.</p>
+            </article>
+            <article class="admin-kpi-card warning-card">
+                <span class="stat-label">Overdue loans</span>
+                <strong th:text="${overdueCount}">0</strong>
+                <p>Loans already past due and likely needing follow-up.</p>
+            </article>
+        </section>
+
+        <section class="admin-dashboard-grid">
+            <article class="admin-panel">
+                <div class="section-heading compact">
+                    <div>
+                        <h2>Recent Borrow Requests</h2>
+                        <p class="muted">Newest online requests waiting for desk action.</p>
+                    </div>
+                    <a th:href="@{/admin/requests}">Full queue</a>
+                </div>
+                <div class="table-card admin-table-shell">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Status</th>
+                            <th>Requested</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(recentRequests)}">
+                            <td colspan="4">No recent borrow requests yet.</td>
+                        </tr>
+                        <tr th:each="request : ${recentRequests}">
+                            <td th:text="${request.memberUser.fullName}">Member</td>
+                            <td th:text="${request.book.title}">Book</td>
+                            <td>
+                                <span class="pill" th:classappend="${request.status.name() == 'PENDING'} ? ' pill--pending' : ' pill--active'" th:text="${request.status}"></span>
+                            </td>
+                            <td th:text="${#temporals.format(request.requestedAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <article class="admin-panel">
+                <div class="section-heading compact">
+                    <div>
+                        <h2>Newest Accounts</h2>
+                        <p class="muted">See who has just joined or been created by staff.</p>
+                    </div>
+                    <a th:href="@{/admin/users}">Directory</a>
+                </div>
+                <div class="admin-list">
+                    <div class="admin-list-item" th:if="${#lists.isEmpty(recentUsers)}">
+                        <div>
+                            <strong>No recent account activity yet.</strong>
+                            <p class="muted">New users will appear here automatically.</p>
+                        </div>
+                    </div>
+                    <div class="admin-list-item" th:each="user : ${recentUsers}">
+                        <div>
+                            <strong th:text="${user.fullName}">User Name</strong>
+                            <p class="muted" th:text="${user.email}">email@example.com</p>
+                        </div>
+                        <div class="admin-list-meta">
+                            <span class="pill" th:text="${user.userType}">MEMBER</span>
+                            <small th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd')}">2026-01-01</small>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="admin-panel">
+                <div class="section-heading compact">
+                    <div>
+                        <h2>Memberships Nearing Expiry</h2>
+                        <p class="muted">Members to follow up with before their borrowing window closes.</p>
+                    </div>
+                    <a th:href="@{/librarian/memberships}">Membership desk</a>
+                </div>
+                <div class="admin-list">
+                    <div class="admin-list-item" th:if="${#lists.isEmpty(expiringMemberships)}">
+                        <div>
+                            <strong>No memberships expiring soon.</strong>
+                            <p class="muted">Everything looks healthy for the next three weeks.</p>
+                        </div>
+                    </div>
+                    <div class="admin-list-item" th:each="member : ${expiringMemberships}">
+                        <div>
+                            <strong th:text="${member.fullName}">Member Name</strong>
+                            <p class="muted" th:text="${member.email}">member@example.com</p>
+                        </div>
+                        <div class="admin-list-meta">
+                            <span class="pill pill--pending" th:text="${member.membershipStatus}">ACTIVE</span>
+                            <small th:text="${member.membershipEndDate}">2026-01-01</small>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="admin-panel">
+                <div class="section-heading compact">
+                    <div>
+                        <h2>Recent Loan Activity</h2>
+                        <p class="muted">Watch the latest circulation movement and payment state.</p>
+                    </div>
+                    <a th:href="@{/librarian/loans}">Loan activity</a>
+                </div>
+                <div class="admin-list">
+                    <div class="admin-list-item" th:if="${#lists.isEmpty(recentLoans)}">
+                        <div>
+                            <strong>No loan activity yet.</strong>
+                            <p class="muted">Approved requests will appear here once they become active loans.</p>
+                        </div>
+                    </div>
+                    <div class="admin-list-item" th:each="loan : ${recentLoans}">
+                        <div>
+                            <strong th:text="${loan.book.title}">Book Title</strong>
+                            <p class="muted" th:text="${loan.user.fullName + ' | Due ' + #temporals.format(loan.dueAt, 'yyyy-MM-dd')}">Borrower</p>
+                        </div>
+                        <div class="admin-list-meta">
+                            <span class="pill" th:classappend="${loan.paymentStatus.name() == 'PAID'} ? ' pill--paid' : ' pill--pending'" th:text="${loan.paymentStatus}">UNPAID</span>
+                            <small th:text="${loan.status}">ACTIVE</small>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="admin-panel quick-actions-panel">
+                <div class="section-heading compact">
+                    <div>
+                        <h2>Quick Actions</h2>
+                        <p class="muted">Jump into the work that matters most today.</p>
+                    </div>
+                </div>
+                <div class="quick-action-list">
+                    <a class="quick-action-card" th:href="@{/admin/users/new}">
+                        <strong>Create an account</strong>
+                        <span>Provision a member, librarian, or admin profile.</span>
+                    </a>
+                    <a class="quick-action-card" th:href="@{/admin/requests}">
+                        <strong>Review requests</strong>
+                        <span>Approve pending borrow requests while stock is still available.</span>
+                    </a>
+                    <a class="quick-action-card" th:href="@{/librarian/memberships}">
+                        <strong>Renew memberships</strong>
+                        <span>Extend monthly or yearly access from the desk.</span>
+                    </a>
+                </div>
+            </article>
+        </section>
+    </section>
+</main>
+</body>
+</html>

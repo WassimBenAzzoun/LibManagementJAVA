@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Register')}"></head>
+<body class="auth-page">
+<main class="auth-shell">
+    <section class="auth-card wide">
+        <h1>Create Member Account</h1>
+        <p class="muted">Self-registration creates a member profile only.</p>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <form th:action="@{/register}" th:object="${registrationForm}" method="post" class="stack">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <label>Full name
+                <input type="text" th:field="*{fullName}" placeholder="Your full name">
+                <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+            </label>
+
+            <label>Email
+                <input type="email" th:field="*{email}" placeholder="you@example.com">
+                <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </label>
+
+            <label>Phone number
+                <input type="text" th:field="*{phoneNumber}" placeholder="+216 ...">
+                <span class="field-error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></span>
+            </label>
+
+            <label>Password
+                <input type="password" th:field="*{password}" placeholder="At least 8 characters">
+                <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </label>
+
+            <label>Confirm password
+                <input type="password" th:field="*{confirmPassword}" placeholder="Repeat your password">
+                <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+            </label>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p class="small-text">
+            Already registered?
+            <a th:href="@{/login}">Back to login</a>
+        </p>
+    </section>
+</main>
+</body>
+</html>
