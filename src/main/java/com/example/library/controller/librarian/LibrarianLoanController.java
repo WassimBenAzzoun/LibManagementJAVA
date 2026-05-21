@@ -54,11 +54,12 @@ public class LibrarianLoanController {
 
     @PostMapping("/{loanId}/return")
     public String returnLoan(@PathVariable Long loanId,
+                             @org.springframework.web.bind.annotation.RequestParam(required = false) String returnTo,
                              @AuthenticationPrincipal SecurityUser securityUser,
                              RedirectAttributes redirectAttributes) {
         loanService.returnLoan(loanId, securityUser.getId());
         redirectAttributes.addFlashAttribute("successMessage", "Loan returned successfully.");
-        return "redirect:/librarian/loans/active";
+        return "redirect:" + resolveReturnTarget(returnTo);
     }
 
     @PostMapping("/{loanId}/payment")
@@ -69,5 +70,14 @@ public class LibrarianLoanController {
         loanService.recordPayment(loanId, paidAmount, securityUser.getId());
         redirectAttributes.addFlashAttribute("successMessage", "Desk payment recorded successfully.");
         return "redirect:/librarian/loans";
+    }
+
+    private String resolveReturnTarget(String returnTo) {
+        if ("/librarian/loans".equals(returnTo)
+                || "/librarian/loans/active".equals(returnTo)
+                || "/librarian/loans/overdue".equals(returnTo)) {
+            return returnTo;
+        }
+        return "/librarian/loans/active";
     }
 }

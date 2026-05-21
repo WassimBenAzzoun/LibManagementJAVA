@@ -76,6 +76,14 @@
                         <td th:text="${loan.fineAmount}">0.00</td>
                         <td th:text="${loan.paymentStatus + ' (' + loan.paidAmount + ')'}">UNPAID</td>
                         <td>
+                            <form th:if="${loan.status.name() != 'RETURNED'}"
+                                  th:action="@{/librarian/loans/{id}/return(id=${loan.id})}"
+                                  method="post"
+                                  class="inline-form">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="returnTo" value="/librarian/loans">
+                                <button type="submit" th:text="${loan.status.name() == 'OVERDUE'} ? 'Return now' : 'Mark returned'">Mark returned</button>
+                            </form>
                             <form th:if="${loan.fineAmount > 0 and loan.paymentStatus.name() != 'PAID'}"
                                   th:action="@{/librarian/loans/{id}/payment(id=${loan.id})}"
                                   method="post"
@@ -84,7 +92,7 @@
                                 <input type="number" name="paidAmount" min="0" step="0.01" th:attr="max=${loan.fineAmount}" placeholder="Amount">
                                 <button type="submit">Record payment</button>
                             </form>
-                            <span th:if="${loan.fineAmount == 0 or loan.paymentStatus.name() == 'PAID'}">Settled</span>
+                            <span th:if="${loan.status.name() == 'RETURNED' and (loan.fineAmount == 0 or loan.paymentStatus.name() == 'PAID')}">Settled</span>
                         </td>
                     </tr>
                     </tbody>
